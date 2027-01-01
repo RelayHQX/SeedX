@@ -1,0 +1,18 @@
+[package]
+name = "seedx-core"
+description = "Core application lifecycle, View/State reactivity, Router, and Seedx.toml config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+image.workspace = true
+parking_lot.workspace = true
+seedx-theme.workspace = true
+serde.workspace = true
+toml.workspace = true

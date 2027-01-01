@@ -1,0 +1,13 @@
+[package]
+name = "seedx-macros"
+description = "Optional procedural macros for Seedx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]

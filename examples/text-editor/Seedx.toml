@@ -1,0 +1,22 @@
+[app]
+name = "SeedxPad"
+version = "0.1.0"
+identifier = "dev.seedx.texteditor"
+icon = "assets/icons/app-icon.png"
+
+[window]
+title = "SeedxPad — Text Editor"
+width = 1200
+height = 780
+min_width = 760
+min_height = 520
+resizable = true
+decorations = true
+centered = true
+
+[ui]
+theme = "dark"
+font = "Inter"
+
+[build]
+target = "native"

@@ -1,0 +1,10 @@
+pub const APP_ICON: &[u8] = include_bytes!("../../assets/icons/app-icon.png");
+pub const FILE_PLUS: &[u8] = include_bytes!("../../assets/icons/file-plus.svg");
+pub const FOLDER: &[u8] = include_bytes!("../../assets/icons/folder.svg");
+pub const FOLDER_OPEN: &[u8] = include_bytes!("../../assets/icons/folder-open.svg");
+pub const SAVE: &[u8] = include_bytes!("../../assets/icons/save.svg");
+pub const FILE: &[u8] = include_bytes!("../../assets/icons/file.svg");
+pub const SETTINGS: &[u8] = include_bytes!("../../assets/icons/settings.svg");
+pub const SIDEBAR: &[u8] = include_bytes!("../../assets/icons/sidebar.svg");
+pub const CODE: &[u8] = include_bytes!("../../assets/icons/code.svg");
+pub const REVEAL: &[u8] = include_bytes!("../../assets/icons/reveal.svg");

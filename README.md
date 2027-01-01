@@ -1,0 +1,76 @@
+# Seedx
+
+A lightweight, ergonomic Rust desktop application framework powered by [GPUI](https://gpui.rs).
+
+> **Seedx makes GPUI applications easier to structure, write and maintain without hiding GPUI or Rust from developers.**
+
+## Installation
+
+Install the **`seedx` CLI** once (you do not need to install the whole workspace or every crate manually — `seedx new` sets up your app with `seedx`):
+
+```bash
+cargo install seedx-cli
+
+# Or from this repository:
+cargo install --path crates/seedx-cli
+```
+
+Create and run a new app:
+
+```bash
+seedx new my-app
+cd my-app
+seedx dev
+```
+
+*(If developing locally against an unpublished checkout of this repo, pass `--path`: `seedx new my-app --path /path/to/this/repo`.)*
+
+## Quick Look
+
+```rust
+use seedx::prelude::*;
+
+#[derive(Default)]
+struct Home;
+
+impl View for Home {
+    fn view(&mut self, _cx: &mut ViewContext<Self>) -> impl IntoElement {
+        column()
+            .fill()
+            .center()
+            .gap(16)
+            .child(text("Welcome to Seedx").size(28))
+            .child(button("Get started"))
+    }
+}
+
+fn main() {
+    App::new()
+        .window::<Home>()
+        .run();
+}
+```
+
+## Documentation & Examples
+
+- Full guides & API reference: [docs/README.md](docs/README.md)
+
+```bash
+# Run included examples
+cargo run -p hello-world
+cargo run -p dashboard
+cargo run -p text-editor
+
+# Check system dependencies or install a desktop launcher + icon
+seedx doctor
+seedx install examples/text-editor
+```
+
+## Workspace Crates
+
+- `crates/seedx`: Public umbrella crate (`seedx::prelude::*`, `seedx::gpui`)
+- `crates/seedx-core`: Application bootstrap, `View`/`ViewContext`, reactive `State`/`Shared`/`Derived`, `Router`, and `Seedx.toml` config
+- `crates/seedx-ui`: Ergonomic layout primitives (`column`, `row`, `container`) and components (`text`, `button`, `input`, `divider`, `card`, `badge`, `icon`, `app_icon`)
+- `crates/seedx-theme`: Colors, typography, spacing, and dark/light theme presets
+- `crates/seedx-macros`: Optional procedural macros
+- `crates/seedx-cli`: `seedx` developer CLI (`new`, `dev`, `build`, `check`, `clean`, `generate`, `install`, `uninstall`, `doctor`)

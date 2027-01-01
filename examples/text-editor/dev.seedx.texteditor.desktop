@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=SeedxPad
+GenericName=Text Editor
+Comment=Lightweight Rust text editor built with Seedx and GPUI
+Exec=/home/spidey/Projects/gpui-hello/target/debug/text-editor %F
+Icon=dev.seedx.texteditor
+Terminal=false
+Categories=Utility;TextEditor;Development;
+StartupNotify=true
+StartupWMClass=dev.seedx.texteditor

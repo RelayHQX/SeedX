@@ -1,0 +1,9 @@
+[package]
+name = "text-editor"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+seedx.workspace = true
