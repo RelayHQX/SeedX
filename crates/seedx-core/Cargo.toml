@@ -1,18 +1,26 @@
 [package]
 name = "seedx-core"
 description = "Core application lifecycle, View/State reactivity, Router, and Seedx.toml config"
-version.workspace = true
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+default = ["state"]
+state = ["dep:parking_lot"]
+router = []
+config = ["dep:serde", "dep:toml", "seedx-theme/serde"]
+window-icon = ["dep:image"]
+full = ["state", "router", "config", "window-icon"]
+
 [dependencies]
 anyhow.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
-image.workspace = true
-parking_lot.workspace = true
-seedx-theme.workspace = true
-serde.workspace = true
-toml.workspace = true
+image = { workspace = true, optional = true }
+parking_lot = { workspace = true, optional = true }
+seedx-theme = { workspace = true, default-features = false }
+serde = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }

@@ -7,6 +7,7 @@ pub use gpui;
 pub use gpui_platform;
 pub use seedx_core as core;
 pub use seedx_theme as theme;
+#[cfg(feature = "ui")]
 pub use seedx_ui as ui;
 
 #[cfg(feature = "macros")]
@@ -38,9 +39,10 @@ macro_rules! into_element {
 
 /// Convenient imports for Seedx applications.
 ///
-/// Includes Seedx's core traits, layout primitives, components, theme types,
+/// Includes Seedx's enabled core traits, layout primitives, components, theme types,
 /// and GPUI's essential element/styling traits. Raw GPUI remains accessible
 /// under `seedx::gpui`.
+#[allow(unused_imports)]
 pub mod prelude {
     pub use crate::gpui;
     pub use gpui::prelude::*;
@@ -49,14 +51,19 @@ pub mod prelude {
         SharedString, Styled, Subscription, Window, div, px, rgb, rgba,
     };
 
-    pub use seedx_core::{
-        App, Component, Derived, PathRouter, Router, SeedxConfig, Shared, State, View, ViewContext,
-        ViewHost, derived, state,
-    };
+    pub use seedx_core::{App, Component, SeedxConfig, View, ViewContext, ViewHost};
+    #[cfg(feature = "state")]
+    pub use seedx_core::{Derived, Shared, State, derived, state};
+    #[cfg(feature = "router")]
+    pub use seedx_core::{PathRouter, Router};
     pub use seedx_theme::{Color, IntoPx, Theme, ThemeColors, ThemeMode};
+    #[cfg(feature = "icons")]
+    pub use seedx_ui::{AppIcon, Icon, app_icon, icon, icon_path};
+    #[cfg(feature = "ui")]
     pub use seedx_ui::{
-        AppIcon, Badge, Button, ButtonVariant, Card, Column, Container, Divider, Icon, Input,
-        InputState, IntoText, Row, Text, app_icon, badge, button, card, column, container, divider,
-        icon, icon_path, input, pixels, row, space, spacer, text,
+        Badge, Button, ButtonVariant, Card, Column, Container, Divider, IntoText, Row, Text, badge,
+        button, card, column, container, divider, pixels, row, space, spacer, text,
     };
+    #[cfg(feature = "input")]
+    pub use seedx_ui::{Input, InputState, input};
 }

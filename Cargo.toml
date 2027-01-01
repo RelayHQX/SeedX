@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/RelayHQX/seedx"
@@ -29,8 +29,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 toml = "0.8.23"
 walkdir = "2.5.1"
 
-seedx = { version = "0.1.0", path = "crates/seedx" }
-seedx-core = { version = "0.1.0", path = "crates/seedx-core" }
-seedx-ui = { version = "0.1.0", path = "crates/seedx-ui" }
-seedx-theme = { version = "0.1.0", path = "crates/seedx-theme" }
+seedx = { version = "0.1.1", path = "crates/seedx" }
+seedx-core = { version = "0.1.1", path = "crates/seedx-core" }
+seedx-ui = { version = "0.1.1", path = "crates/seedx-ui" }
+seedx-theme = { version = "0.1.1", path = "crates/seedx-theme" }
 seedx-macros = { version = "0.1.0", path = "crates/seedx-macros" }

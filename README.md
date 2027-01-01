@@ -23,6 +23,15 @@ cd my-app
 seedx dev
 ```
 
+`seedx` is **feature-based** (`default = ["ui", "state"]`) so small apps stay lightweight and don't pull in unused dependencies (`toml`, `image`, `router`, `input`, etc.). Enable features anytime:
+
+```bash
+seedx features         # see available features
+seedx add router icons # add only what you need
+```
+
+If you call an unenabled feature, `seedx dev` and `seedx check` automatically tell you which feature to add.
+
 *(If developing locally against an unpublished checkout of this repo, pass `--path`: `seedx new my-app --path /path/to/this/repo`.)*
 
 ## Quick Look

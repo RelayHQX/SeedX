@@ -1,3 +1,4 @@
+#[cfg(feature = "icons")]
 use crate::icon::icon;
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -24,6 +25,7 @@ pub enum ButtonVariant {
 pub struct Button {
     id: ElementId,
     label: SharedString,
+    #[cfg(feature = "icons")]
     icon_bytes: Option<&'static [u8]>,
     variant: ButtonVariant,
     active: bool,
@@ -37,6 +39,7 @@ pub fn button(label: impl Into<SharedString>) -> Button {
     Button {
         id: ElementId::Name(label.clone()),
         label,
+        #[cfg(feature = "icons")]
         icon_bytes: None,
         variant: ButtonVariant::Primary,
         active: false,
@@ -52,7 +55,8 @@ impl Button {
         self
     }
 
-    /// Attaches an embedded SVG icon before the button label.
+    /// Attaches an embedded SVG icon before the button label (requires `icons` feature).
+    #[cfg(feature = "icons")]
     pub fn icon(mut self, svg_bytes: &'static [u8]) -> Self {
         self.icon_bytes = Some(svg_bytes);
         self
@@ -136,7 +140,7 @@ impl RenderOnce for Button {
             ButtonVariant::Danger => (c.danger, c.danger_hover, seedx_theme::Color::WHITE, None),
         };
 
-        div()
+        let el = div()
             .id(self.id)
             .flex()
             .flex_row()
@@ -164,10 +168,13 @@ impl RenderOnce for Button {
             })
             .when_some(self.on_click, |el, handler| {
                 el.on_click(move |event, window, cx| handler(event, window, cx))
-            })
-            .when_some(self.icon_bytes, |el, bytes| {
-                el.child(icon(bytes).size(15).color(text_color))
-            })
-            .child(self.label)
+            });
+
+        #[cfg(feature = "icons")]
+        let el = el.when_some(self.icon_bytes, |el, bytes| {
+            el.child(icon(bytes).size(15).color(text_color))
+        });
+
+        el.child(self.label)
     }
 }

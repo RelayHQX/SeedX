@@ -1,5 +1,6 @@
 mod commands;
 mod desktop;
+mod features;
 mod templates;
 
 use anyhow::Result;
@@ -33,6 +34,11 @@ fn run() -> Result<()> {
         }
         Some("check") => commands::cmd_cargo("check", &args[1..]),
         Some("clean") => commands::cmd_cargo("clean", &args[1..]),
+        Some("add") => features::cmd_add(&args[1..]),
+        Some("features") => {
+            features::cmd_features();
+            Ok(())
+        }
         Some("generate" | "g") => {
             let kind = args
                 .get(1)
@@ -66,6 +72,8 @@ fn print_help() {
           build [cargo-args...]        Build release binary via Cargo\n  \
           check [cargo-args...]        Run Cargo type/compile checks\n  \
           clean [cargo-args...]        Clean Cargo build artifacts\n  \
+          add <feature...>             Enable Seedx features in Cargo.toml (e.g. router, icons)\n  \
+          features                     List available Seedx feature flags\n  \
           generate <component|page>    Generate a component or page stub\n  \
           install [dir] [--release]    Auto-generate .desktop launcher & install app icon\n  \
           uninstall [dir]              Remove installed .desktop launcher & app icon\n  \

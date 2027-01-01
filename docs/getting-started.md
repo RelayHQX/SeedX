@@ -76,11 +76,26 @@ fn main() {
 | `seedx clean` | Runs `cargo clean` |
 | `seedx generate component <Name>` | Creates a stateless `RenderOnce` component in `src/components/` |
 | `seedx generate page <Name>` | Creates a stateful `View` page in `src/pages/` |
+| `seedx add <feature...>` | Enables optional Seedx features (`router`, `config`, `icons`, `window-icon`, `input`, `macros`, `full`) in `Cargo.toml` |
+| `seedx features` | Lists all available Seedx features and what each provides |
 | `seedx install [dir] [--release]` | Builds the app, installs `[app] icon` into `hicolor`, and auto-generates a `.desktop` launcher matching `[app] identifier` |
 | `seedx uninstall [dir]` | Removes the installed `.desktop` launcher and app icon |
 | `seedx doctor` | Checks `rustc`, `cargo`, `pkg-config`, and Linux GPUI libraries (`fontconfig`, `xkbcommon`, `wayland-client`, `vulkan`) |
 
-## 5. Run the Included Examples
+## 5. Feature Flags (Keep Small Apps Lightweight)
+
+By default, `seedx` only compiles `ui` and `state` (no `toml`, `image`, `router`, `input`, or `macros`). Enable optional modules only when needed:
+
+```bash
+seedx features         # list available features
+seedx add router       # enable Router / PathRouter
+seedx add icons        # enable SVG icon() and PNG app_icon()
+seedx add config       # enable Seedx.toml parsing
+```
+
+If you use an unenabled feature, `seedx dev` and `seedx check` detect the missing symbol and tell you which feature to add.
+
+## 6. Run the Included Examples
 
 ```bash
 # Minimal Seedx 0.1 example

@@ -2,12 +2,15 @@ use gpui::{
     App, Bounds, Point, Size, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px,
     size,
 };
+#[cfg(feature = "config")]
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "config")]
 use std::path::Path;
 
-/// Root configuration loaded from `Seedx.toml` (all fields optional with sensible defaults).
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-#[serde(default)]
+/// Root configuration loaded from `Seedx.toml` (when `config` feature is enabled).
+#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "config", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "config", serde(default))]
 pub struct SeedxConfig {
     pub app: AppConfigSection,
     pub window: WindowConfigSection,
@@ -15,8 +18,9 @@ pub struct SeedxConfig {
     pub build: BuildConfigSection,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "config", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "config", serde(default))]
 pub struct AppConfigSection {
     pub name: String,
     pub version: String,
@@ -35,8 +39,9 @@ impl Default for AppConfigSection {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "config", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "config", serde(default))]
 pub struct WindowConfigSection {
     pub title: String,
     pub width: f32,
@@ -63,8 +68,9 @@ impl Default for WindowConfigSection {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "config", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "config", serde(default))]
 pub struct UiConfigSection {
     pub theme: String,
     pub font: String,
@@ -79,8 +85,9 @@ impl Default for UiConfigSection {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "config", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "config", serde(default))]
 pub struct BuildConfigSection {
     pub target: String,
 }
@@ -94,21 +101,25 @@ impl Default for BuildConfigSection {
 }
 
 impl SeedxConfig {
-    /// Loads `Seedx.toml` from `path`.
+    /// Loads `Seedx.toml` from `path` (requires `config` feature).
+    #[cfg(feature = "config")]
     pub fn from_file(path: impl AsRef<Path>) -> anyhow::Result<Self> {
         let raw = std::fs::read_to_string(path)?;
         let parsed = toml::from_str(&raw)?;
         Ok(parsed)
     }
 
-    /// Loads `./Seedx.toml` if present, otherwise returns `SeedxConfig::default()`.
+    /// Loads `./Seedx.toml` if present when `config` is enabled, otherwise returns defaults.
     pub fn load_or_default() -> Self {
-        let path = Path::new("Seedx.toml");
-        if path.exists() {
-            match Self::from_file(path) {
-                Ok(cfg) => return cfg,
-                Err(err) => {
-                    eprintln!("Warning: failed to parse Seedx.toml ({err}); using defaults");
+        #[cfg(feature = "config")]
+        {
+            let path = Path::new("Seedx.toml");
+            if path.exists() {
+                match Self::from_file(path) {
+                    Ok(cfg) => return cfg,
+                    Err(err) => {
+                        eprintln!("Warning: failed to parse Seedx.toml ({err}); using defaults");
+                    }
                 }
             }
         }
@@ -135,6 +146,17 @@ impl SeedxConfig {
             self.window.title.clone()
         };
 
+        #[cfg(feature = "window-icon")]
+        let icon = self
+            .app
+            .icon
+            .as_deref()
+            .and_then(|p| std::fs::read(p).ok())
+            .and_then(|bytes| decode_window_icon(&bytes));
+
+        #[cfg(not(feature = "window-icon"))]
+        let icon = None;
+
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(TitlebarOptions {
@@ -149,18 +171,14 @@ impl SeedxConfig {
                 WindowDecorations::Client
             }),
             app_id: (!self.app.identifier.is_empty()).then(|| self.app.identifier.clone()),
-            icon: self
-                .app
-                .icon
-                .as_deref()
-                .and_then(|p| std::fs::read(p).ok())
-                .and_then(|bytes| decode_window_icon(&bytes)),
+            icon,
             ..Default::default()
         }
     }
 }
 
 /// Decodes PNG bytes into a `gpui::WindowOptions`-compatible `Arc<image::RgbaImage>`.
+#[cfg(feature = "window-icon")]
 pub fn decode_window_icon(bytes: &[u8]) -> Option<std::sync::Arc<image::RgbaImage>> {
     let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Png).ok()?;
     let resized = if img.width() > 128 || img.height() > 128 {
@@ -171,7 +189,7 @@ pub fn decode_window_icon(bytes: &[u8]) -> Option<std::sync::Arc<image::RgbaImag
     Some(std::sync::Arc::new(resized.to_rgba8()))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "config"))]
 mod tests {
     use super::*;
 

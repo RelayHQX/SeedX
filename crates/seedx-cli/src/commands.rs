@@ -1,4 +1,4 @@
-use crate::templates;
+use crate::{features, templates};
 use anyhow::{Context, Result, bail};
 use std::collections::HashMap;
 use std::fs;
@@ -69,22 +69,18 @@ pub fn cmd_new(args: &[String]) -> Result<()> {
         ("src/app.rs", templates::app_rs(pkg_name)),
         ("src/layouts/mod.rs", templates::layouts_mod().to_string()),
         (
-            "src/layouts/dashboard.rs",
-            templates::dashboard_layout().to_string(),
+            "src/layouts/app_layout.rs",
+            templates::app_layout().to_string(),
         ),
         ("src/pages/mod.rs", templates::pages_mod().to_string()),
         ("src/pages/home.rs", templates::home_page().to_string()),
-        (
-            "src/pages/settings.rs",
-            templates::settings_page().to_string(),
-        ),
         (
             "src/components/mod.rs",
             templates::components_mod().to_string(),
         ),
         (
-            "src/components/sidebar.rs",
-            templates::sidebar_component().to_string(),
+            "src/components/button.rs",
+            templates::button_component().to_string(),
         ),
         ("src/state/mod.rs", templates::state_mod().to_string()),
         ("src/services/mod.rs", templates::services_mod().to_string()),
@@ -110,6 +106,9 @@ pub fn cmd_cargo(subcommand: &str, extra_args: &[String]) -> Result<()> {
         .with_context(|| format!("failed to invoke `cargo {subcommand}`"))?;
 
     if !status.success() {
+        if subcommand == "check" {
+            print_check_hints(extra_args);
+        }
         bail!("`cargo {subcommand}` exited with status {status}");
     }
     Ok(())
@@ -124,6 +123,9 @@ pub fn cmd_dev(extra_args: &[String]) -> Result<()> {
         std::thread::sleep(Duration::from_millis(500));
 
         if let Some(status) = child.try_wait()? {
+            if !status.success() {
+                print_check_hints(extra_args);
+            }
             println!("App exited ({status}). Waiting for file changes to restart...");
             loop {
                 std::thread::sleep(Duration::from_millis(500));
@@ -146,6 +148,23 @@ pub fn cmd_dev(extra_args: &[String]) -> Result<()> {
             let _ = child.wait();
             child = spawn_run(extra_args)?;
         }
+    }
+}
+
+fn print_check_hints(extra_args: &[String]) {
+    let mut cmd = Command::new("cargo");
+    cmd.arg("check");
+    for arg in extra_args {
+        if arg == "--" {
+            break;
+        }
+        cmd.arg(arg);
+    }
+    if let Ok(output) = cmd.output()
+        && !output.status.success()
+    {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        features::print_diagnostics_hints(&stderr);
     }
 }
 

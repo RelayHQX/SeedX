@@ -1,4 +1,5 @@
 use gpui::{App, Fill, Global, Hsla, Pixels, Rgba, px, rgb, rgba};
+#[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
 /// Ergonomic pixel conversion trait so Seedx helpers accept `12`, `12.0`, or `px(12.0)`.
@@ -97,8 +98,9 @@ impl From<Color> for Fill {
 }
 
 /// Theme preset mode.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
 pub enum ThemeMode {
     #[default]
     Dark,

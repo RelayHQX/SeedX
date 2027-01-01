@@ -2,7 +2,23 @@
 
 Seedx is a layered Rust application framework over GPUI. It shortens common desktop patterns while keeping `seedx::gpui` and GPUI's native types accessible everywhere.
 
-## 1. Workspace Crates
+## 1. Workspace Crates & Feature Flags
+
+`seedx` is modular and feature-gated so minimal apps only compile what they use (`default = ["ui", "state"]`):
+
+| Feature | Backing Crate / Module | What It Enables |
+| --- | --- | --- |
+| `ui` *(default)* | `seedx-ui` | Layout primitives (`column`, `row`, `container`, `spacer`) and core components (`text`, `button`, `card`, `badge`, `divider`) |
+| `state` *(default)* | `seedx-core/state` | `State<T>`, `Shared<T>`, `Derived<T>`, `ViewContext::watch` |
+| `router` | `seedx-core/router` | `Router<R>` and `PathRouter` |
+| `config` | `seedx-core/config` | `Seedx.toml` TOML parsing (`SeedxConfig::from_file` + startup loading) |
+| `icons` | `seedx-ui/icons` | `icon()`, `icon_path()`, `Button::icon()`, `app_icon()` |
+| `window-icon` | `seedx-core/window-icon` | `App::icon_png()`, `App::icon_path()`, `Seedx.toml` PNG window icons |
+| `input` | `seedx-ui/input` | Interactive `input()` and `InputState` |
+| `macros` | `seedx-macros` | Optional procedural macros |
+| `full` | All above | Every Seedx module enabled |
+
+Enable features anytime with `seedx add <feature>` (or `seedx features` to list them).
 
 | Crate | Responsibility |
 | --- | --- |

@@ -1,20 +1,28 @@
 [package]
 name = "seedx"
 description = "A lightweight, ergonomic Rust desktop framework powered by GPUI"
-version.workspace = true
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
 [features]
-default = []
+default = ["ui", "state"]
+ui = ["dep:seedx-ui"]
+state = ["seedx-core/state", "seedx-ui?/state"]
+router = ["seedx-core/router"]
+config = ["seedx-core/config"]
+icons = ["ui", "seedx-ui/icons"]
+window-icon = ["seedx-core/window-icon"]
+input = ["ui", "state", "seedx-ui/input"]
 macros = ["dep:seedx-macros"]
+full = ["ui", "state", "router", "config", "icons", "window-icon", "input", "macros"]
 
 [dependencies]
 gpui.workspace = true
 gpui_platform.workspace = true
-seedx-core.workspace = true
+seedx-core = { workspace = true, default-features = false }
 seedx-macros = { workspace = true, optional = true }
-seedx-theme.workspace = true
-seedx-ui.workspace = true
+seedx-theme = { workspace = true, default-features = false }
+seedx-ui = { workspace = true, default-features = false, optional = true }

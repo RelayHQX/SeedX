@@ -1,3 +1,4 @@
+#[cfg(feature = "state")]
 use crate::state::Shared;
 use gpui::{App, AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window};
 use seedx_theme::Theme;
@@ -87,6 +88,7 @@ impl<V: View> ViewContext<'_, '_, '_, V> {
     }
 
     /// Subscribes this view to a [`Shared<T>`] handle so it re-renders on updates.
+    #[cfg(feature = "state")]
     pub fn watch<T: 'static>(&mut self, shared: &Shared<T>) -> Subscription {
         self.cx.observe(shared.entity(), |_, _, cx| cx.notify())
     }

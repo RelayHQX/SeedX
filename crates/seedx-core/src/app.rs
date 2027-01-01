@@ -1,8 +1,11 @@
-use crate::config::{SeedxConfig, decode_window_icon};
+use crate::config::SeedxConfig;
+#[cfg(feature = "window-icon")]
+use crate::config::decode_window_icon;
 use crate::view::{View, ViewContext, ViewHost};
 use gpui::{AppContext as _, Context, QuitMode, TaskExt as _, Window, WindowOptions};
 use gpui_platform::application;
 use seedx_theme::Theme;
+#[cfg(feature = "window-icon")]
 use std::sync::Arc;
 
 type SetupFn = Box<dyn FnOnce(&mut gpui::App)>;
@@ -13,6 +16,7 @@ type OpenWindowFn = Box<dyn FnOnce(WindowOptions, &mut gpui::App)>;
 pub struct App {
     config: SeedxConfig,
     theme: Option<Theme>,
+    #[cfg(feature = "window-icon")]
     icon: Option<Arc<image::RgbaImage>>,
     quit_mode: QuitMode,
     setup_hooks: Vec<SetupFn>,
@@ -27,11 +31,12 @@ impl Default for App {
 }
 
 impl App {
-    /// Creates a new Seedx application, automatically loading `Seedx.toml` if present.
+    /// Creates a new Seedx application, loading `Seedx.toml` if `config` feature is enabled.
     pub fn new() -> Self {
         Self {
             config: SeedxConfig::load_or_default(),
             theme: None,
+            #[cfg(feature = "window-icon")]
             icon: None,
             quit_mode: QuitMode::LastWindowClosed,
             setup_hooks: Vec::new(),
@@ -65,13 +70,15 @@ impl App {
         self
     }
 
-    /// Sets the OS window icon from embedded PNG bytes (e.g. `include_bytes!("...")`).
+    /// Sets the OS window icon from embedded PNG bytes (requires `window-icon` feature).
+    #[cfg(feature = "window-icon")]
     pub fn icon_png(mut self, png_bytes: &[u8]) -> Self {
         self.icon = decode_window_icon(png_bytes);
         self
     }
 
-    /// Sets the OS window icon from a PNG file path on disk.
+    /// Sets the OS window icon from a PNG file path on disk (requires `window-icon` feature).
+    #[cfg(feature = "window-icon")]
     pub fn icon_path(mut self, path: impl AsRef<std::path::Path>) -> Self {
         if let Ok(bytes) = std::fs::read(path) {
             self.icon = decode_window_icon(&bytes);
@@ -146,6 +153,7 @@ impl App {
         let setup_hooks = self.setup_hooks;
         let window_options_hook = self.window_options_hook;
         let open_window = self.open_window;
+        #[cfg(feature = "window-icon")]
         let app_icon = self.icon;
 
         application().with_quit_mode(self.quit_mode).run(move |cx| {
@@ -156,7 +164,9 @@ impl App {
                 hook(cx);
             }
 
+            #[allow(unused_mut)]
             let mut options = config.to_window_options(cx);
+            #[cfg(feature = "window-icon")]
             if let Some(icon) = app_icon {
                 options.icon = Some(icon);
             }

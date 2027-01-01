@@ -1,13 +1,20 @@
 [package]
 name = "seedx-ui"
 description = "Ergonomic layout primitives and UI components on top of GPUI"
-version.workspace = true
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+state = ["seedx-core/state"]
+input = ["state"]
+icons = []
+full = ["input", "icons"]
+
 [dependencies]
 gpui.workspace = true
-seedx-core.workspace = true
-seedx-theme.workspace = true
+seedx-core = { workspace = true, default-features = false }
+seedx-theme = { workspace = true, default-features = false }

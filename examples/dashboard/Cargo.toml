@@ -5,4 +5,4 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-seedx.workspace = true
+seedx = { path = "../../crates/seedx", features = ["router", "config", "input"] }

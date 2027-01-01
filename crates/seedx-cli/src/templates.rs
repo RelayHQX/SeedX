@@ -1,7 +1,7 @@
 pub fn cargo_toml(app_name: &str, seedx_path: Option<&str>) -> String {
     let seedx_dep = match seedx_path {
         Some(path) => format!(r#"seedx = {{ path = "{path}/crates/seedx" }}"#),
-        None => r#"seedx = "0.1.0""#.to_string(),
+        None => r#"seedx = "0.1.1""#.to_string(),
     };
     format!(
         r#"[package]
@@ -29,10 +29,10 @@ identifier = "com.example.{ident}"
 
 [window]
 title = "{app_name}"
-width = 1100
-height = 720
-min_width = 640
-min_height = 480
+width = 880
+height = 560
+min_width = 520
+min_height = 400
 resizable = true
 decorations = true
 centered = true
@@ -65,13 +65,13 @@ fn main() {
 
 pub fn app_rs(app_name: &str) -> String {
     format!(
-        r#"use crate::layouts::DashboardLayout;
+        r#"use crate::layouts::AppLayout;
 use seedx::prelude::*;
 
 pub fn run() {{
     App::new()
         .title("{app_name}")
-        .root(DashboardLayout::new)
+        .root(AppLayout::new)
         .run();
 }}
 "#
@@ -79,72 +79,47 @@ pub fn run() {{
 }
 
 pub fn layouts_mod() -> &'static str {
-    "pub mod dashboard;\n\npub use dashboard::DashboardLayout;\n"
+    "pub mod app_layout;\n\npub use app_layout::AppLayout;\n"
 }
 
-pub fn dashboard_layout() -> &'static str {
-    r#"use crate::components::Sidebar;
-use crate::pages::{HomePage, SettingsPage};
-use crate::state::Route;
+pub fn app_layout() -> &'static str {
+    r#"use crate::pages::HomePage;
 use seedx::prelude::*;
 
-pub struct DashboardLayout {
+pub struct AppLayout {
     home: Component<HomePage>,
-    settings: Component<SettingsPage>,
-    _subscriptions: Vec<Subscription>,
 }
 
-impl Default for DashboardLayout {
-    fn default() -> Self {
-        panic!("Use App::root or App::window_with to construct DashboardLayout with ViewContext");
-    }
-}
-
-impl DashboardLayout {
+impl AppLayout {
     pub fn new(cx: &mut ViewContext<Self>) -> Self {
-        Router::init(Route::Home, cx.cx);
-        let sub = Router::<Route>::observe(cx.cx).into_iter().collect();
-
         Self {
             home: cx.mount(|_| HomePage::default()),
-            settings: cx.mount(|_| SettingsPage::default()),
-            _subscriptions: sub,
         }
     }
 }
 
-impl View for DashboardLayout {
+impl View for AppLayout {
     fn view(&mut self, cx: &mut ViewContext<Self>) -> impl IntoElement {
-        let active = Router::<Route>::current(cx.cx).unwrap_or(Route::Home);
         let c = cx.theme().colors;
 
-        row()
+        column()
             .fill()
+            .center()
+            .padding(24)
             .background(c.bg)
-            .child(Sidebar::new(active))
-            .child(
-                column()
-                    .fill()
-                    .padding(24)
-                    .gap(20)
-                    .child(text(active.label()).size(24).bold())
-                    .child(divider())
-                    .child(match active {
-                        Route::Home => self.home.clone().into_any_element(),
-                        Route::Settings => self.settings.clone().into_any_element(),
-                    }),
-            )
+            .child(container().width(480).child(self.home.clone()))
     }
 }
 "#
 }
 
 pub fn pages_mod() -> &'static str {
-    "pub mod home;\npub mod settings;\n\npub use home::HomePage;\npub use settings::SettingsPage;\n"
+    "pub mod home;\n\npub use home::HomePage;\n"
 }
 
 pub fn home_page() -> &'static str {
-    r#"use seedx::prelude::*;
+    r#"use crate::components::IncrementButton;
+use seedx::prelude::*;
 
 #[derive(Default)]
 pub struct HomePage {
@@ -155,125 +130,48 @@ impl View for HomePage {
     fn view(&mut self, cx: &mut ViewContext<Self>) -> impl IntoElement {
         card()
             .title("Welcome to Seedx")
-            .subtitle("Edit src/pages/home.rs to start building.")
-            .child(text(self.count.get()).size(28).bold())
-            .child(
-                button("Increment").on_click(cx, |this| {
-                    this.count.update(|n| *n += 1);
-                }),
-            )
-    }
-}
-"#
-}
-
-pub fn settings_page() -> &'static str {
-    r#"use seedx::prelude::*;
-
-#[derive(Default)]
-pub struct SettingsPage;
-
-impl View for SettingsPage {
-    fn view(&mut self, cx: &mut ViewContext<Self>) -> impl IntoElement {
-        let is_dark = cx.theme().mode == ThemeMode::Dark;
-        card()
-            .title("Settings")
-            .subtitle("Switch themes using Seedx's global Theme system.")
-            .child(
-                row()
-                    .gap(8)
-                    .child(
-                        button("Dark Theme")
-                            .variant(if is_dark {
-                                ButtonVariant::Primary
-                            } else {
-                                ButtonVariant::Secondary
-                            })
-                            .on_raw_click(|_, _, cx| {
-                                cx.set_global(Theme::dark());
-                                cx.refresh_windows();
-                            }),
-                    )
-                    .child(
-                        button("Light Theme")
-                            .variant(if !is_dark {
-                                ButtonVariant::Primary
-                            } else {
-                                ButtonVariant::Secondary
-                            })
-                            .on_raw_click(|_, _, cx| {
-                                cx.set_global(Theme::light());
-                                cx.refresh_windows();
-                            }),
-                    ),
-            )
+            .subtitle("Edit src/pages/home.rs to start building your app.")
+            .child(text(self.count.get()).size(32).bold())
+            .child(IncrementButton::new(cx, |this| {
+                this.count.update(|n| *n += 1);
+            }))
     }
 }
 "#
 }
 
 pub fn components_mod() -> &'static str {
-    "pub mod sidebar;\n\npub use sidebar::Sidebar;\n"
+    "pub mod button;\n\npub use button::IncrementButton;\n"
 }
 
-pub fn sidebar_component() -> &'static str {
-    r#"use crate::state::Route;
-use seedx::prelude::*;
+pub fn button_component() -> &'static str {
+    r#"use seedx::prelude::*;
 
-pub struct Sidebar {
-    active: Route,
+/// Simple reusable increment button component.
+pub struct IncrementButton {
+    inner: Button,
 }
 
-impl Sidebar {
-    pub fn new(active: Route) -> Self {
-        Self { active }
+impl IncrementButton {
+    pub fn new<V: View>(cx: &ViewContext<V>, on_click: impl Fn(&mut V) + 'static) -> Self {
+        Self {
+            inner: button("Increment").primary().on_click(cx, on_click),
+        }
     }
 }
 
-impl RenderOnce for Sidebar {
-    fn render(self, _window: &mut Window, cx: &mut seedx::gpui::App) -> impl IntoElement {
-        let c = Theme::current(cx).colors;
+impl IntoElement for IncrementButton {
+    type Element = <Button as IntoElement>::Element;
 
-        column()
-            .width(220)
-            .padding(16)
-            .gap(12)
-            .background(c.sidebar)
-            .raw(|d| d.h_full().border_r_1().border_color(c.border.to_gpui()))
-            .child(text("Seedx App").size(16).semibold())
-            .child(divider())
-            .child(column().gap(4).children(Route::ALL.iter().copied().map(|r| {
-                button(r.label())
-                    .ghost()
-                    .active(r == self.active)
-                    .full_width()
-                    .on_raw_click(move |_, _, cx| Router::go(r, cx))
-            })))
+    fn into_element(self) -> Self::Element {
+        self.inner.into_element()
     }
 }
-
-seedx::into_element!(Sidebar);
 "#
 }
 
 pub fn state_mod() -> &'static str {
-    r#"#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Route {
-    Home,
-    Settings,
-}
-
-impl Route {
-    pub const ALL: &'static [Route] = &[Route::Home, Route::Settings];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Route::Home => "Home",
-            Route::Settings => "Settings",
-        }
-    }
-}
-"#
+    "// Place application state and routes here.\n"
 }
 
 pub fn services_mod() -> &'static str {

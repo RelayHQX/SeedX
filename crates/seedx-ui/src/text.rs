@@ -1,8 +1,10 @@
 use gpui::{
     App, Div, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div,
 };
+#[cfg(feature = "state")]
 use seedx_core::State;
 use seedx_theme::{Color, IntoPx, Theme};
+#[cfg(feature = "state")]
 use std::fmt::Display;
 
 /// Conversion trait allowing `text(...)` to accept `&str`, `String`, numbers, `State<T>`, etc.
@@ -44,12 +46,14 @@ impl_display_into_text!(
     u8, u16, u32, u64, usize, i8, i16, i32, i64, isize, f32, f64, bool
 );
 
+#[cfg(feature = "state")]
 impl<T: Display + Clone + 'static> IntoText for State<T> {
     fn into_text(self) -> SharedString {
         SharedString::from(self.get().to_string())
     }
 }
 
+#[cfg(feature = "state")]
 impl<T: Display + Clone + 'static> IntoText for &State<T> {
     fn into_text(self) -> SharedString {
         SharedString::from(self.get().to_string())
