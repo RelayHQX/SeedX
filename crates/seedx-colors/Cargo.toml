@@ -8,4 +8,4 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
-seedx = { version = "0.1.1", path = "../seedx" }
+seedx = { version = "0.1.2", path = "../seedx" }

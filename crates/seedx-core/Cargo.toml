@@ -1,7 +1,7 @@
 [package]
 name = "seedx-core"
-description = "Core application lifecycle, View/State reactivity, Router, and Seedx.toml config"
-version = "0.1.1"
+description = "Core application lifecycle, Plugin system, View/State reactivity, Router, and Seedx.toml config"
+version = "0.1.2"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

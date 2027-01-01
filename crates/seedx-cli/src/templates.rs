@@ -1,7 +1,7 @@
 pub fn cargo_toml(app_name: &str, seedx_path: Option<&str>) -> String {
     let seedx_dep = match seedx_path {
         Some(path) => format!(r#"seedx = {{ path = "{path}/crates/seedx" }}"#),
-        None => r#"seedx = "0.1.1""#.to_string(),
+        None => r#"seedx = "0.1.2""#.to_string(),
     };
     format!(
         r#"[package]

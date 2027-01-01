@@ -2,7 +2,7 @@
 name = "Seedx Showcase"
 version = "0.1.0"
 identifier = "dev.seedx.showcase"
-icon = "examples/showcase/assets/demo.png"
+icon = "assets/demo.png"
 
 [window]
 title = "Seedx Component & GPUI Showcase"

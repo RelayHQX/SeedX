@@ -14,7 +14,7 @@ Instead of bundling every optional feature into `seedx` itself, external cratesâ
 
 ```toml
 [dependencies]
-seedx = "0.1.1"
+seedx = "0.1.2"
 seedx-colors = "0.1.0" # or path = "../crates/seedx-colors" inside this workspace
 ```
 

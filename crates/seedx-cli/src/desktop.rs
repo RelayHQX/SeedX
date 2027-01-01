@@ -299,12 +299,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn resolves_workspace_text_editor_target() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/text-editor");
+    fn resolves_workspace_showcase_target() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/showcase");
         let target = resolve_target(Some(dir.to_str().unwrap())).expect("valid target");
-        assert_eq!(target.app_name, "SeedxPad");
-        assert_eq!(target.app_id, "dev.seedx.texteditor");
-        assert_eq!(target.package_name, "text-editor");
+        assert_eq!(target.app_name, "Seedx Showcase");
+        assert_eq!(target.app_id, "dev.seedx.showcase");
+        assert_eq!(target.package_name, "showcase");
         assert!(target.icon_path.is_some());
     }
 }
