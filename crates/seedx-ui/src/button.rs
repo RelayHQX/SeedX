@@ -3,7 +3,8 @@ use crate::icon::icon;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, ClickEvent, Context, ElementId, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    ParentElement, Refineable, RenderOnce, SharedString, StatefulInteractiveElement,
+    StyleRefinement, Styled, Window, div,
 };
 use seedx_core::{View, ViewContext, ViewHost};
 use seedx_theme::Theme;
@@ -30,6 +31,7 @@ pub struct Button {
     variant: ButtonVariant,
     active: bool,
     full_width: bool,
+    style: StyleRefinement,
     on_click: Option<ClickHandler>,
 }
 
@@ -44,6 +46,7 @@ pub fn button(label: impl Into<SharedString>) -> Button {
         variant: ButtonVariant::Primary,
         active: false,
         full_width: false,
+        style: StyleRefinement::default(),
         on_click: None,
     }
 }
@@ -125,6 +128,12 @@ impl Button {
     }
 }
 
+impl Styled for Button {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Button {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(cx);
@@ -175,6 +184,8 @@ impl RenderOnce for Button {
             el.child(icon(bytes).size(15).color(text_color))
         });
 
-        el.child(self.label)
+        let mut el = el.child(self.label);
+        el.style().refine(&self.style);
+        el
     }
 }

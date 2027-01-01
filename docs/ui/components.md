@@ -2,6 +2,8 @@
 
 All built-in components automatically read the active `Theme::current(cx)` unless overridden.
 
+> Looking for `img()`, `svg()`, `canvas()`, `uniform_list()`, `list()`, `anchored()`, `surface()`, `EntityInputHandler`, or `Priority::RealtimeAudio`? Seedx re-exports GPUI's native elements directly in `seedx::prelude::*` and applies `SeedxStyled` to all of them — see [Native GPUI Elements & Media](gpui-elements.md).
+
 ---
 
 ## 1. `text(content)` (`Text`)
@@ -39,28 +41,43 @@ Accepts `&'static str`, `String`, `SharedString`, numbers (`u8`..`f64`), `bool`,
 
 ## 3. `input(id, &state, cx)` (`Input` + `InputState`)
 
-Interactive single-line text field with focus tracking, caret indicator, backspace, and character typing.
+Interactive single-line text field with focus tracking, caret indicator, masking, callbacks, and full `Styled` / `SeedxStyled` support.
 
 | Type / Method | Signature | Description |
 | --- | --- | --- |
 | `InputState::default()` | `() -> Self` | Empty input state (`Clone`, works with `#[derive(Default)]`) |
 | `InputState::new(s)` | `(impl Into<String>) -> Self` | Pre-filled input state |
 | `.get()` / `.set(s)` / `.clear()` | `InputState` | Read, replace, or clear the text value |
+| `.state()` | `(&self) -> &State<String>` | Access the underlying `State<String>` |
+| `.focus_handle(cx)` / `.focus(window, cx)` / `.is_focused(window)` | `InputState` | Direct GPUI `FocusHandle` interoperability |
 | `input(id, &state, cx)` | `(impl Into<ElementId>, &InputState, &ViewContext<V>) -> Input` | Binds the input to `state` and `cx` |
 | `.placeholder(s)` | `(impl Into<SharedString>) -> Self` | Placeholder shown when empty |
+| `.masked(b)` | `(bool) -> Self` | Masks characters (`•`) for passwords |
+| `.on_change(f)` | `(Fn(&str, &mut gpui::App)) -> Self` | Called when text changes via key input |
+| `.on_submit(f)` | `(Fn(&str, &mut gpui::App)) -> Self` | Called when `Enter` is pressed |
+| `Styled` / `SeedxStyled` | `.width(...)`, `.radius(...)`, `.bordered(...)`, `.bg(...)`, etc. | Style directly with GPUI & Seedx methods |
 
 ---
 
-## 4. `card()` (`Card`)
+## 4. Surface Boxes (`container()`)
 
-Themed surface container implementing `ParentElement` (`.child(...)` and `.children(...)`).
+Use [`container()`](layout.md) instead of a separate card widget to build surface boxes, panels, and borders directly:
 
-| Method | Signature | Description |
-| --- | --- | --- |
-| `card()` | `() -> Card` | Creates a padded, rounded, bordered surface card |
-| `.title(t)` | `(impl Into<SharedString>) -> Self` | Optional 18px semibold header |
-| `.subtitle(s)` | `(impl Into<SharedString>) -> Self` | Optional muted subtitle |
-| `.child(el)` / `.children(iter)` | `ParentElement` | Adds body content |
+```rust
+let c = cx.theme().colors;
+
+container()
+    .padding(20)
+    .rounded(10)
+    .background(c.surface)
+    .border(1, c.border)
+    .child(
+        column()
+            .gap(8)
+            .child(text("Panel Title").size(18).semibold())
+            .child(text("Built directly with container() + column().").muted()),
+    )
+```
 
 ---
 

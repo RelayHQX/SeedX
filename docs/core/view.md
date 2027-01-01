@@ -33,9 +33,16 @@ Internally, `ViewHost<V>` adapts any `V: View` to GPUI's `gpui::Render` trait.
 | `cx.window` | `&mut gpui::Window` | Raw GPUI window handle |
 | `cx.cx` | `&mut gpui::Context<ViewHost<V>>` | Raw GPUI entity context (also derefs to `&gpui::App`) |
 | `cx.notify()` | `(&mut self)` | Schedules a re-render of this view |
+| `cx.focus_handle()` | `(&self) -> FocusHandle` | Creates a GPUI `FocusHandle` bound to this view's context |
+| `cx.viewport_size()` | `(&self) -> Size<Pixels>` | Returns the live window viewport size (updates on resize for responsive layouts) |
 | `cx.theme()` | `(&self) -> Theme` | Reads the active `Theme` |
 | `cx.set_theme(t)` | `(&mut self, Theme)` | Sets the global `Theme` and refreshes all windows |
+| `cx.global::<G>()` | `(&self) -> &G` | Reads a GPUI `Global` installed by the app or a plugin |
+| `cx.try_global::<G>()` | `(&self) -> Option<&G>` | Reads a GPUI `Global` if installed |
+| `cx.set_global(g)` | `(&mut self, G)` | Installs or replaces a GPUI `Global` |
+| `cx.has_plugin::<P>()` | `(&self) -> bool` | Checks whether plugin `P` is installed |
 | `cx.mount(build)` | `(&mut self, FnOnce(&mut Context<ViewHost<C>>) -> C) -> Component<C>` | Creates a stateful child `View` entity |
+| `cx.mount_view(build)` | `(&mut self, FnOnce(&mut ViewContext<C>) -> C) -> Component<C>` | Creates a stateful child `View` entity using `ViewContext` |
 | `cx.watch(&shared)` | `(&mut self, &Shared<T>) -> Subscription` | Subscribes this view to a `Shared<T>` store (store the returned `Subscription` on your view struct) |
 | `cx.action(f)` | `(&self, Fn(&mut V) + 'static)` | Produces a click listener that runs `f(&mut self)` and automatically calls `cx.notify()` |
 | `cx.listener(f)` | `(&self, Fn(&mut V, &E, &mut Window, &mut Context<ViewHost<V>>) + 'static)` | Produces a typed GPUI event listener and automatically calls `cx.notify()` |

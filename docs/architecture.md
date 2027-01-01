@@ -8,7 +8,7 @@ Seedx is a layered Rust application framework over GPUI. It shortens common desk
 
 | Feature | Backing Crate / Module | What It Enables |
 | --- | --- | --- |
-| `ui` *(default)* | `seedx-ui` | Layout primitives (`column`, `row`, `container`, `spacer`) and core components (`text`, `button`, `card`, `badge`, `divider`) |
+| `ui` *(default)* | `seedx-ui` | Layout primitives (`column`, `row`, `container`, `scroll_view`, `spacer`) and core components (`text`, `button`, `badge`, `divider`) |
 | `state` *(default)* | `seedx-core/state` | `State<T>`, `Shared<T>`, `Derived<T>`, `ViewContext::watch` |
 | `router` | `seedx-core/router` | `Router<R>` and `PathRouter` |
 | `config` | `seedx-core/config` | `Seedx.toml` TOML parsing (`SeedxConfig::from_file` + startup loading) |
@@ -23,15 +23,16 @@ Enable features anytime with `seedx add <feature>` (or `seedx features` to list 
 | Crate | Responsibility |
 | --- | --- |
 | `crates/seedx` | Public umbrella crate exporting `seedx::prelude::*`, `seedx::gpui`, `seedx::gpui_platform`, `seedx::core`, `seedx::ui`, `seedx::theme`, optional `seedx::macros`, and `seedx::into_element!` |
-| `crates/seedx-core` | `App`, `SeedxConfig`, `View`, `ViewContext`, `ViewHost`, `Component<V>`, `State<T>`, `Derived<T>`, `Shared<T>`, `Router<R>`, `PathRouter` |
-| `crates/seedx-ui` | Layout primitives (`column`, `row`, `container`, `spacer`, `space`) and components (`text`, `button`, `input`, `divider`, `card`, `badge`) |
+| `crates/seedx-core` | `App`, `Plugin`, `PluginContext`, `PluginRegistry`, `Plugins`, `SeedxConfig`, `View`, `ViewContext`, `ViewHost`, `Component<V>`, `State<T>`, `Derived<T>`, `Shared<T>`, `Router<R>`, `PathRouter` |
+| `crates/seedx-ui` | Layout primitives (`column`, `row`, `container`, `scroll_view`, `spacer`, `space`) and components (`text`, `button`, `input`, `divider`, `badge`) |
 | `crates/seedx-theme` | `Color`, `IntoPx`, `Theme`, `ThemeMode`, `ThemeColors` |
 | `crates/seedx-macros` | Optional procedural macros behind `features = ["macros"]` |
 | `crates/seedx-cli` | Developer CLI (`new`, `dev`, `build`, `check`, `clean`, `generate`, `doctor`) |
+| `crates/seedx-colors` | Optional external plugin crate (`ColorsPlugin`, Tailwind-inspired `Palette`) — not built into `seedx`, installed via `.plugin(ColorsPlugin::new())` |
 
 ## 2. Recommended Large-App Folder Structure
 
-See `examples/dashboard` and `examples/text-editor` for working implementations of this structure:
+See `examples/showcase` for a working implementation of this structure:
 
 ```plaintext
 my-app/

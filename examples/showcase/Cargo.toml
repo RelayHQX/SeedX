@@ -1,0 +1,9 @@
+[package]
+name = "showcase"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+seedx = { path = "../../crates/seedx", features = ["router", "config", "input", "icons", "window-icon"] }
+seedx-colors = { path = "../../crates/seedx-colors" }

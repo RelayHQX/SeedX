@@ -1,13 +1,15 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, ElementId, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, ParentElement,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    Refineable, RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled,
+    Window, div, px,
 };
 use seedx_core::{State, View, ViewContext};
 use seedx_theme::Theme;
+use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-/// Reactive state handle for [`Input`] storing the text value and focus handle.
+/// Reactive state handle for [`Input`] storing the text value and GPUI [`FocusHandle`].
 #[derive(Clone, Default)]
 pub struct InputState {
     value: State<String>,
@@ -34,6 +36,31 @@ impl InputState {
         self.value.set(String::new());
     }
 
+    /// Exposes the underlying reactive [`State<String>`].
+    pub fn state(&self) -> &State<String> {
+        &self.value
+    }
+
+    /// Returns (creating if needed) the underlying GPUI [`FocusHandle`].
+    pub fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.ensure_focus_handle(cx)
+    }
+
+    /// Returns `true` if this input currently holds keyboard focus in `window`.
+    pub fn is_focused(&self, window: &Window) -> bool {
+        self.focus
+            .lock()
+            .expect("focus mutex poisoned")
+            .as_ref()
+            .is_some_and(|handle| handle.is_focused(window))
+    }
+
+    /// Focuses this input in `window`.
+    pub fn focus(&self, window: &mut Window, cx: &mut App) {
+        let handle = self.ensure_focus_handle(cx);
+        handle.focus(window, cx);
+    }
+
     fn ensure_focus_handle(&self, cx: &App) -> FocusHandle {
         let mut guard = self.focus.lock().expect("focus mutex poisoned");
         if let Some(handle) = guard.as_ref() {
@@ -46,14 +73,22 @@ impl InputState {
 }
 
 type KeyDownHandler = Box<dyn Fn(&KeyDownEvent, &mut Window, &mut App) + 'static>;
+type TextCallback = Rc<dyn Fn(&str, &mut App) + 'static>;
 
 /// Interactive single-line text input bound to [`InputState`].
+///
+/// Implements GPUI's [`Styled`] (and [`SeedxStyled`](crate::SeedxStyled)) so sizing,
+/// padding, borders, backgrounds, and margins can be customized directly.
 #[derive(IntoElement)]
 pub struct Input {
     id: ElementId,
     state: InputState,
     focus: FocusHandle,
     placeholder: SharedString,
+    masked: bool,
+    style: StyleRefinement,
+    on_change: Option<TextCallback>,
+    on_submit: Option<TextCallback>,
     on_key_down: KeyDownHandler,
 }
 
@@ -92,6 +127,10 @@ pub fn input<V: View>(id: impl Into<ElementId>, state: &InputState, cx: &ViewCon
         state: state.clone(),
         focus,
         placeholder: SharedString::new_static(""),
+        masked: false,
+        style: StyleRefinement::default(),
+        on_change: None,
+        on_submit: None,
         on_key_down: Box::new(on_key_down),
     }
 }
@@ -100,6 +139,30 @@ impl Input {
     pub fn placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
         self.placeholder = placeholder.into();
         self
+    }
+
+    /// Masks characters (for passwords/secrets).
+    pub fn masked(mut self, masked: bool) -> Self {
+        self.masked = masked;
+        self
+    }
+
+    /// Runs whenever the text value changes due to key input.
+    pub fn on_change(mut self, f: impl Fn(&str, &mut App) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs when `Enter` is pressed while this input is focused.
+    pub fn on_submit(mut self, f: impl Fn(&str, &mut App) + 'static) -> Self {
+        self.on_submit = Some(Rc::new(f));
+        self
+    }
+}
+
+impl Styled for Input {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -111,8 +174,18 @@ impl RenderOnce for Input {
         let value = self.state.get();
         let is_empty = value.is_empty();
         let focus_on_click = self.focus.clone();
+        let state_for_callbacks = self.state.clone();
+        let on_change = self.on_change.clone();
+        let on_submit = self.on_submit.clone();
+        let on_key_down = self.on_key_down;
 
-        div()
+        let display_text = if self.masked {
+            "•".repeat(value.chars().count())
+        } else {
+            value
+        };
+
+        let mut el = div()
             .id(self.id)
             .track_focus(&self.focus)
             .w_full()
@@ -136,11 +209,35 @@ impl RenderOnce for Input {
             .cursor_text()
             .on_click(move |_, window, cx| {
                 focus_on_click.focus(window, cx);
+                cx.stop_propagation();
             })
-            .on_key_down(move |event, window, cx| (self.on_key_down)(event, window, cx))
+            .on_key_down(move |event, window, cx| {
+                if event.keystroke.key == "enter" {
+                    if let Some(submit) = &on_submit {
+                        let current = state_for_callbacks.get();
+                        submit(&current, cx);
+                    }
+                    return;
+                }
+                let before = state_for_callbacks.get();
+                on_key_down(event, window, cx);
+                if let Some(change) = &on_change {
+                    let after = state_for_callbacks.get();
+                    if after != before {
+                        change(&after, cx);
+                    }
+                }
+            })
             .when(is_empty, |el| el.child(self.placeholder))
             .when(!is_empty, |el| {
-                el.child(if focused { format!("{value}|") } else { value })
-            })
+                el.child(if focused {
+                    format!("{display_text}|")
+                } else {
+                    display_text
+                })
+            });
+
+        el.style().refine(&self.style);
+        el
     }
 }

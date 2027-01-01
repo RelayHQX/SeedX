@@ -10,7 +10,8 @@ Welcome to the complete reference for **Seedx** (`0.1.0`), an ergonomic Rust des
 
 ## Core (`seedx-core`)
 
-- [App & Lifecycle](core/app.md) — `App::new()`, window mounting, `.setup(...)`, and `.window_options(...)`
+- [App & Lifecycle](core/app.md) — `App::new()`, window mounting, `.plugin(...)`, `.setup(...)`, and `.window_options(...)`
+- [Plugins & Extending Seedx](core/plugins.md) — Using plugins (`seedx-colors`) and authoring custom plugins on top of GPUI setup
 - [Views & Context](core/view.md) — `View`, `ViewContext`, `Component<V>`, and raw GPUI access
 - [State Management](core/state.md) — `State<T>`, `Derived<T>`, `Shared<T>`, and multi-view stores
 - [Routing](core/router.md) — Global `Router<R>` with history (`back`/`forward`) and `PathRouter`
@@ -18,9 +19,10 @@ Welcome to the complete reference for **Seedx** (`0.1.0`), an ergonomic Rust des
 
 ## UI & Styling (`seedx-ui`)
 
-- [Layout Primitives](ui/layout.md) — `column()`, `row()`, `container()`, `spacer()`, `space()`
+- [Layout Primitives & ScrollView](ui/layout.md) — `column()`, `row()`, `container()`, `scroll_view()`, `ScrollDirection`, `spacer()`, `space()`
 - [Styling Reference](ui/styling.md) — Seedx style builders and full GPUI `Styled` / `InteractiveElement` methods
-- [Built-in Components](ui/components.md) — `text`, `button`, `input`, `divider`, `card`, `badge`, `icon`, `app_icon`
+- [Built-in Components](ui/components.md) — `text`, `button`, `input`, `divider`, `badge`, `icon`, `app_icon`
+- [Native GPUI Elements & Media](ui/gpui-elements.md) — Using GPUI `img`, `svg`, `canvas`, `list`, `uniform_list`, `surface`, input/IME, and realtime audio directly with Seedx DX
 - [Icons & App Launcher](ui/icons.md) — Embedding SVG/PNG icons, theming icons, and `seedx install` for Linux launchers/taskbars
 - [Custom Components](ui/custom-components.md) — Stateless `RenderOnce` (`seedx::into_element!`) vs stateful `View` (`Component<V>`)
 

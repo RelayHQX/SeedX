@@ -67,19 +67,18 @@ fn main() {
 ```bash
 # Run included examples
 cargo run -p hello-world
-cargo run -p dashboard
-cargo run -p text-editor
+cargo run -p showcase
 
-# Check system dependencies or install a desktop launcher + icon
+# Check system dependencies
 seedx doctor
-seedx install examples/text-editor
 ```
 
 ## Workspace Crates
 
 - `crates/seedx`: Public umbrella crate (`seedx::prelude::*`, `seedx::gpui`)
-- `crates/seedx-core`: Application bootstrap, `View`/`ViewContext`, reactive `State`/`Shared`/`Derived`, `Router`, and `Seedx.toml` config
-- `crates/seedx-ui`: Ergonomic layout primitives (`column`, `row`, `container`) and components (`text`, `button`, `input`, `divider`, `card`, `badge`, `icon`, `app_icon`)
+- `crates/seedx-core`: Application bootstrap, `Plugin` system, `View`/`ViewContext`, reactive `State`/`Shared`/`Derived`, `Router`, and `Seedx.toml` config
+- `crates/seedx-ui`: Ergonomic layout primitives (`column`, `row`, `container`, `scroll_view`) and components (`text`, `button`, `input`, `divider`, `badge`, `icon`, `app_icon`)
 - `crates/seedx-theme`: Colors, typography, spacing, and dark/light theme presets
+- `crates/seedx-colors`: Optional external color palette plugin (`ColorsPlugin` — see [docs/core/plugins.md](docs/core/plugins.md))
 - `crates/seedx-macros`: Optional procedural macros
 - `crates/seedx-cli`: `seedx` developer CLI (`new`, `dev`, `build`, `check`, `clean`, `generate`, `install`, `uninstall`, `doctor`)

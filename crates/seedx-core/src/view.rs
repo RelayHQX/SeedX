@@ -1,6 +1,10 @@
+use crate::plugin::{Plugin, PluginRegistry};
 #[cfg(feature = "state")]
 use crate::state::Shared;
-use gpui::{App, AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window};
+use gpui::{
+    App, AppContext as _, Context, Entity, FocusHandle, Global, IntoElement, Pixels, Render, Size,
+    Subscription, Window,
+};
 use seedx_theme::Theme;
 
 /// Primary view trait for Seedx applications.
@@ -67,6 +71,16 @@ impl<V: View> ViewContext<'_, '_, '_, V> {
         self.cx.notify();
     }
 
+    /// Creates a GPUI [`FocusHandle`] bound to this view's context.
+    pub fn focus_handle(&self) -> FocusHandle {
+        self.cx.focus_handle()
+    }
+
+    /// Returns the current window viewport size in pixels (updates automatically on resize).
+    pub fn viewport_size(&self) -> Size<Pixels> {
+        self.window.viewport_size()
+    }
+
     /// Returns the active Seedx theme.
     pub fn theme(&self) -> Theme {
         Theme::current(self.cx)
@@ -78,12 +92,45 @@ impl<V: View> ViewContext<'_, '_, '_, V> {
         self.cx.refresh_windows();
     }
 
+    /// Reads a GPUI global installed by the app or a plugin (panics if missing).
+    pub fn global<G: Global>(&self) -> &G {
+        self.cx.global::<G>()
+    }
+
+    /// Reads a GPUI global if it has been installed.
+    pub fn try_global<G: Global>(&self) -> Option<&G> {
+        self.cx.try_global::<G>()
+    }
+
+    /// Installs or replaces a GPUI global from within a view.
+    pub fn set_global<G: Global>(&mut self, global: G) {
+        self.cx.set_global(global);
+    }
+
+    /// Returns `true` if plugin `P` was registered on the running [`App`](crate::App).
+    pub fn has_plugin<P: Plugin>(&self) -> bool {
+        PluginRegistry::is_installed::<P>(self.cx)
+    }
+
     /// Mounts a stateful child [`View`] owned by its own GPUI entity.
     pub fn mount<C: View>(
         &mut self,
         build: impl FnOnce(&mut Context<'_, ViewHost<C>>) -> C,
     ) -> Component<C> {
         let entity = self.cx.new(|cx| ViewHost::new(build(cx)));
+        Component(entity)
+    }
+
+    /// Mounts a stateful child [`View`] constructed with Seedx's [`ViewContext`].
+    pub fn mount_view<C: View>(
+        &mut self,
+        build: impl FnOnce(&mut ViewContext<C>) -> C,
+    ) -> Component<C> {
+        let window = &mut *self.window;
+        let entity = self.cx.new(|cx| {
+            let mut view_cx = ViewContext { window, cx };
+            ViewHost::new(build(&mut view_cx))
+        });
         Component(entity)
     }
 

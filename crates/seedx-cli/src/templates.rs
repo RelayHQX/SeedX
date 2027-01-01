@@ -102,12 +102,17 @@ impl View for AppLayout {
     fn view(&mut self, cx: &mut ViewContext<Self>) -> impl IntoElement {
         let c = cx.theme().colors;
 
-        column()
+        scroll_view("app-scroll")
+            .vertical()
             .fill()
-            .center()
             .padding(24)
             .background(c.bg)
-            .child(container().width(480).child(self.home.clone()))
+            .child(
+                column()
+                    .fill_width()
+                    .center()
+                    .child(container().fill_width().max_width(480).child(self.home.clone())),
+            )
     }
 }
 "#
@@ -128,13 +133,24 @@ pub struct HomePage {
 
 impl View for HomePage {
     fn view(&mut self, cx: &mut ViewContext<Self>) -> impl IntoElement {
-        card()
-            .title("Welcome to Seedx")
-            .subtitle("Edit src/pages/home.rs to start building your app.")
-            .child(text(self.count.get()).size(32).bold())
-            .child(IncrementButton::new(cx, |this| {
-                this.count.update(|n| *n += 1);
-            }))
+        let c = cx.theme().colors;
+
+        container()
+            .fill()
+            .padding(24)
+            .rounded(12)
+            .background(c.surface)
+            .border(1, c.border)
+            .child(
+                column()
+                    .gap(12)
+                    .child(text("Welcome to Seedx").size(22).bold())
+                    .child(text("Edit src/pages/home.rs to start building your app.").muted())
+                    .child(text(self.count.get()).size(32).bold())
+                    .child(IncrementButton::new(cx, |this| {
+                        this.count.update(|n| *n += 1);
+                    })),
+            )
     }
 }
 "#

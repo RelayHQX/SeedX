@@ -18,7 +18,7 @@ Seedx installs a `Theme` global on startup based on `[ui]` in `Seedx.toml` (or `
 
 - `bg` — Main window background
 - `sidebar` — Sidebar / toolbar / status bar background
-- `surface` — Card / input / elevated control background
+- `surface` — Container / input / elevated control background
 - `surface_hover` — Hovered surface fill
 - `border` — Hairline divider & border color
 - `text` — Primary foreground text
@@ -48,5 +48,7 @@ cx.refresh_windows();
 ## 4. Custom App Palettes & Icons
 
 For domain-specific colors (such as syntax highlighting, editor gutters, or active-line highlights), derive a palette struct from `&Theme` as shown in `examples/text-editor/src/theme/editor_theme.rs`.
+
+If you want a ready-made Tailwind-inspired shade scale (`slate` through `rose`, shades `50..=950`), use the optional `seedx-colors` plugin crate (`App::new().plugin(ColorsPlugin::new())`). See [Plugins & Extending Seedx](../core/plugins.md).
 
 For theme-aware SVG icons (`icon(...)` / `button(...).icon(...)`) and PNG app icons, see [Icons & App Launcher](../ui/icons.md) and `examples/text-editor/src/theme/icons.rs`.

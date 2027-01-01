@@ -1,8 +1,0 @@
-[package]
-name = "dashboard"
-version.workspace = true
-edition.workspace = true
-publish = false
-
-[dependencies]
-seedx = { path = "../../crates/seedx", features = ["router", "config", "input"] }

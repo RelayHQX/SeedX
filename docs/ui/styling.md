@@ -1,6 +1,6 @@
 # Styling Reference (Seedx + GPUI `Styled`)
 
-Because `Column`, `Row`, and `Container` implement `gpui::Styled`, **every native GPUI Tailwind-style method** works directly alongside Seedx's short builders, and `.raw(|div| ...)` gives access to `InteractiveElement` / `StatefulInteractiveElement` methods.
+Seedx implements [`SeedxStyled`] for **every** `gpui::Styled` type (`Column`, `Row`, `Container`, `Input`, `div()`, `img()`, `svg()`, `canvas()`, `list()`, `uniform_list()`, `surface()`, `Stateful<E>`). Every native GPUI Tailwind-style method and every Seedx shorthand work side by side.
 
 ## 1. Seedx Shorthand vs GPUI `Styled` Methods
 
@@ -14,21 +14,19 @@ Because `Column`, `Row`, and `Container` implement `gpui::Styled`, **every nativ
 | **Overflow & Grid** | `.raw(|d| d.overflow_hidden())` | `.overflow_hidden()`, `.grid()`, `.grid_cols(3)`, `.grid_rows(2)`, `.col_span(2)` |
 | **Effects & Cursor** | `.raw(|d| d.cursor_pointer())` | `.opacity(0.8)`, `.shadow_sm()`, `.shadow_md()`, `.shadow_lg()`, `.cursor_pointer()`, `.cursor_text()`, `.hover(|style| ...)` |
 
-## 2. Scrolling & Focus (on GPUI `Stateful<Div>`)
+## 2. Scrolling & Focus (on `scroll_view()`, `Column`/`Row`/`Container`, or `div().id(...)`)
 
-For scrollable lists or focusable canvases, use `div().id(...)` (or `.raw(...)`) to enter GPUI's stateful div builder:
+For scrollable containers, prefer [`scroll_view(id)`](layout.md) — it provides visible draggable scrollbars and stops nested scroll events from bubbling to parent pages by default:
 
 ```rust
-div()
-    .id("file-tree-scroll")
-    .flex_1()
-    .w_full()
-    .overflow_y_scroll()
-    .flex()
-    .flex_col()
-    .gap_1()
+scroll_view("file-tree-scroll")
+    .vertical()
+    .fill()
+    .gap(4)
     .children(items)
 ```
+
+For raw GPUI stateful divs (`div().id(...)` or `column().id(...)`), add `.on_scroll(|_, _, cx| cx.stop_propagation())` when nesting inside another scrollable container.
 
 For keyboard focus:
 

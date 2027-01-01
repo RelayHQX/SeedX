@@ -1,15 +1,19 @@
 use crate::config::SeedxConfig;
 #[cfg(feature = "window-icon")]
 use crate::config::decode_window_icon;
+use crate::plugin::{
+    AppConfigureHook, Plugin, PluginHost, Plugins, ReadyHook, SetupHook, WindowOptionsHook,
+};
 use crate::view::{View, ViewContext, ViewHost};
-use gpui::{AppContext as _, Context, QuitMode, TaskExt as _, Window, WindowOptions};
+use gpui::{
+    AppContext as _, AssetSource, Context, QuitMode, TaskExt as _, Window, WindowOptions,
+    http_client::HttpClient,
+};
 use gpui_platform::application;
 use seedx_theme::Theme;
 #[cfg(feature = "window-icon")]
 use std::sync::Arc;
 
-type SetupFn = Box<dyn FnOnce(&mut gpui::App)>;
-type WindowOptionsHook = Box<dyn FnOnce(WindowOptions, &gpui::App) -> WindowOptions>;
 type OpenWindowFn = Box<dyn FnOnce(WindowOptions, &mut gpui::App)>;
 
 /// Top-level Seedx application builder wrapping GPUI's platform lifecycle.
@@ -19,8 +23,11 @@ pub struct App {
     #[cfg(feature = "window-icon")]
     icon: Option<Arc<image::RgbaImage>>,
     quit_mode: QuitMode,
-    setup_hooks: Vec<SetupFn>,
-    window_options_hook: Option<WindowOptionsHook>,
+    plugins: PluginHost,
+    app_configure_hooks: Vec<AppConfigureHook>,
+    setup_hooks: Vec<SetupHook>,
+    window_options_hooks: Vec<WindowOptionsHook>,
+    ready_hooks: Vec<ReadyHook>,
     open_window: Option<OpenWindowFn>,
 }
 
@@ -39,8 +46,11 @@ impl App {
             #[cfg(feature = "window-icon")]
             icon: None,
             quit_mode: QuitMode::LastWindowClosed,
+            plugins: PluginHost::new(),
+            app_configure_hooks: Vec::new(),
             setup_hooks: Vec::new(),
-            window_options_hook: None,
+            window_options_hooks: Vec::new(),
+            ready_hooks: Vec::new(),
             open_window: None,
         }
     }
@@ -92,6 +102,42 @@ impl App {
         self
     }
 
+    /// Registers a GPUI `AssetSource` for loading `img(...)` and `svg()` assets.
+    pub fn assets<A: AssetSource>(mut self, assets: A) -> Self {
+        self.app_configure_hooks
+            .push(Box::new(move |app| app.with_assets(assets)));
+        self
+    }
+
+    /// Registers a GPUI `HttpClient` for loading remote `img(...)` URLs.
+    pub fn http_client(mut self, client: std::sync::Arc<dyn HttpClient>) -> Self {
+        self.app_configure_hooks
+            .push(Box::new(move |app| app.with_http_client(client)));
+        self
+    }
+
+    /// Customizes GPUI's `Application` builder directly before launching the event loop.
+    pub fn application(
+        mut self,
+        hook: impl FnOnce(gpui::Application) -> gpui::Application + 'static,
+    ) -> Self {
+        self.app_configure_hooks.push(Box::new(hook));
+        self
+    }
+
+    /// Registers a [`Plugin`] on top of GPUI's setup lifecycle.
+    pub fn plugin<P: Plugin>(mut self, plugin: P) -> Self {
+        self.plugins.add(plugin, &mut self.config, &mut self.theme);
+        self
+    }
+
+    /// Registers a [`Plugins`] bundle or tuple of plugins.
+    pub fn plugins<B: Plugins>(mut self, plugins: B) -> Self {
+        self.plugins
+            .add_bundle(plugins, &mut self.config, &mut self.theme);
+        self
+    }
+
     /// Registers a raw GPUI `App` setup hook for globals, keybindings, actions, etc.
     pub fn setup(mut self, hook: impl FnOnce(&mut gpui::App) + 'static) -> Self {
         self.setup_hooks.push(Box::new(hook));
@@ -103,7 +149,13 @@ impl App {
         mut self,
         hook: impl FnOnce(WindowOptions, &gpui::App) -> WindowOptions + 'static,
     ) -> Self {
-        self.window_options_hook = Some(Box::new(hook));
+        self.window_options_hooks.push(Box::new(hook));
+        self
+    }
+
+    /// Registers a callback executed after the primary window has been opened.
+    pub fn on_ready(mut self, hook: impl FnOnce(&mut gpui::App) + 'static) -> Self {
+        self.ready_hooks.push(Box::new(hook));
         self
     }
 
@@ -150,15 +202,27 @@ impl App {
         let theme = self.theme.unwrap_or_else(|| {
             Theme::from_name(&config.ui.theme).with_font(config.ui.font.clone())
         });
+        let mut plugins = self.plugins;
+        let app_configure_hooks = self.app_configure_hooks;
         let setup_hooks = self.setup_hooks;
-        let window_options_hook = self.window_options_hook;
+        let window_options_hooks = self.window_options_hooks;
+        let ready_hooks = self.ready_hooks;
         let open_window = self.open_window;
         #[cfg(feature = "window-icon")]
         let app_icon = self.icon;
 
-        application().with_quit_mode(self.quit_mode).run(move |cx| {
+        let mut gpui_app = application().with_quit_mode(self.quit_mode);
+        gpui_app = plugins.apply_app_config(gpui_app);
+        for hook in app_configure_hooks {
+            gpui_app = hook(gpui_app);
+        }
+
+        gpui_app.run(move |cx| {
             cx.set_global(theme);
             cx.set_global(GlobalSeedxConfig(config.clone()));
+            cx.set_global(plugins.registry.clone());
+
+            plugins.run_setup(cx);
 
             for hook in setup_hooks {
                 hook(cx);
@@ -170,12 +234,18 @@ impl App {
             if let Some(icon) = app_icon {
                 options.icon = Some(icon);
             }
-            if let Some(hook) = window_options_hook {
+            options = plugins.apply_window_options(options, cx);
+            for hook in window_options_hooks {
                 options = hook(options, cx);
             }
 
             if let Some(open) = open_window {
                 open(options, cx);
+            }
+
+            plugins.run_ready(cx);
+            for hook in ready_hooks {
+                hook(cx);
             }
 
             cx.activate(true);

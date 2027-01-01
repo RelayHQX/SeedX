@@ -13,15 +13,15 @@ pub const FEATURES: &[FeatureSpec] = &[
     FeatureSpec {
         name: "ui",
         crate_hint: "seedx-ui",
-        summary: "Layout primitives (column, row, container) and core widgets (text, button, card, badge, divider)",
+        summary: "Layout primitives (column, row, container, scroll_view) and core widgets (text, button, badge, divider)",
         symbols: &[
             "column",
             "row",
             "container",
+            "scroll_view",
             "spacer",
             "text",
             "button",
-            "card",
             "badge",
             "divider",
         ],

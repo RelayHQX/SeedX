@@ -1,0 +1,22 @@
+[app]
+name = "Seedx Showcase"
+version = "0.1.0"
+identifier = "dev.seedx.showcase"
+icon = "examples/showcase/assets/demo.png"
+
+[window]
+title = "Seedx Component & GPUI Showcase"
+width = 1160
+height = 760
+min_width = 420
+min_height = 420
+resizable = true
+decorations = true
+centered = true
+
+[ui]
+theme = "dark"
+font = "Inter"
+
+[build]
+target = "native"

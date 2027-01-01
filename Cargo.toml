@@ -7,9 +7,9 @@ members = [
     "crates/seedx-theme",
     "crates/seedx-macros",
     "crates/seedx-cli",
+    "crates/seedx-colors",
     "examples/hello-world",
-    "examples/dashboard",
-    "examples/text-editor",
+    "examples/showcase",
 ]
 
 [workspace.package]
